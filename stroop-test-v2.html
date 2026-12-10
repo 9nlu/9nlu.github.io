@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stroop Test 斯特魯普效應測驗</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 600px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      padding: 32px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .setting-box {
+      background: var(--bg);
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .setting-box label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .rules {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 14px 32px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Test Screen */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .stimulus-box {
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      border-radius: 14px;
+      margin-bottom: 28px;
+      position: relative;
+      border: 1px solid var(--border);
+    }
+
+    .stimulus-word {
+      font-size: 4.5rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      user-select: none;
+    }
+
+    .feedback-badge {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .feedback-correct {
+      background: #dcfce7;
+      color: #166534;
+      opacity: 1;
+    }
+
+    .feedback-wrong {
+      background: #fee2e2;
+      color: #991b1b;
+      opacity: 1;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .color-btn {
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.15s;
+    }
+
+    .color-btn:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .color-btn:active {
+      transform: scale(0.97);
+    }
+
+    .key-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .keyboard-tip {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Result Screen */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .stat-card {
+      background: var(--bg);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .effect-note {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Start Screen -->
+    <div id="start-screen">
+      <h1>Stroop Test 斯特魯普測驗</h1>
+      <p class="subtitle">測試大腦在面對文字語意與顏色衝突時的認知控制與反應速度</p>
+
+      <div class="rules">
+        <strong>測驗規則：</strong><br />
+        螢幕中央會出現一個表示顏色的文字（例如用<span style="color:#3b82f6;font-weight:700;">藍色</span>墨水寫成的「紅」字）。<br />
+        請<strong>忽略文字本身的意義</strong>，盡快選出該文字<strong>實際顯示的顏色</strong>！
+      </div>
+
+      <div class="settings-grid">
+        <div class="setting-box">
+          <label for="trial-count">測驗題數</label>
+          <select id="trial-count">
+            <option value="10">10 題（快速體驗）</option>
+            <option value="20" selected>20 題（標準測驗）</option>
+            <option value="30">30 題（進階專注）</option>
+          </select>
+        </div>
+        <div class="setting-box">
+          <label for="lang-mode">文字語言</label>
+          <select id="lang-mode">
+            <option value="zh" selected>繁體中文（紅、藍、綠、黃）</option>
+            <option value="en">英文（RED, BLUE, GREEN, YELLOW）</option>
+            <option value="mix">中英混合模式</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="start-btn">開始測驗</button>
+    </div>
+
+    <!-- Test Screen -->
+    <div id="test-screen" class="hidden">
+      <div class="status-bar">
+        <span id="progress-text">第 1 / 20 題</span>
+        <span id="accuracy-text">正確率：100%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="stimulus-box">
+        <div class="feedback-badge" id="feedback-badge"></div>
+        <div class="stimulus-word" id="stimulus-word">紅</div>
+      </div>
+
+      <div class="options-grid">
+        <button class="color-btn" data-color="red">
+          <span>紅色</span>
+          <span class="key-hint">1</span>
+        </button>
+        <button class="color-btn" data-color="blue">
+          <span>藍色</span>
+          <span class="key-hint">2</span>
+        </button>
+        <button class="color-btn" data-color="green">
+          <span>綠色</span>
+          <span class="key-hint">3</span>
+        </button>
+        <button class="color-btn" data-color="yellow">
+          <span>黃色</span>
+          <span class="key-hint">4</span>
+        </button>
+      </div>
+
+      <p class="keyboard-tip">提示：也可直接使用鍵盤數字鍵 <strong>1、2、3、4</strong> 快速作答</p>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="hidden">
+      <h1>測驗完成！</h1>
+      <p class="subtitle">以下是你的認知反應表現分析</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="res-accuracy">0%</div>
+          <div class="stat-label">總體正確率</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="res-avg-rt">0 ms</div>
+          <div class="stat-label">平均反應時間</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="res-congruent-rt">-</div>
+          <div class="stat-label">一致題平均耗時（字色相符）</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="res-incongruent-rt">-</div>
+          <div class="stat-label">干擾題平均耗時（字色衝突）</div>
+        </div>
+      </div>
+
+      <div class="effect-note" id="effect-note"></div>
+
+      <button class="btn-primary" id="restart-btn">再測一次</button>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = [
+      { id: "red", zh: "紅", en: "RED", hex: "#ef4444" },
+      { id: "blue", zh: "藍", en: "BLUE", hex: "#3b82f6" },
+      { id: "green", zh: "綠", en: "GREEN", hex: "#10b981" },
+      { id: "yellow", zh: "黃", en: "YELLOW", hex: "#eab308" }
+    ];
+
+    let totalTrials = 20;
+    let langMode = "zh";
+    let trials = [];
+    let currentIndex = 0;
+    let startTime = 0;
+    let results = [];
+    let isAcceptingInput = false;
+
+    const startScreen = document.getElementById("start-screen");
+    const testScreen = document.getElementById("test-screen");
+    const resultScreen = document.getElementById("result-screen");
+
+    const progressText = document.getElementById("progress-text");
+    const accuracyText = document.getElementById("accuracy-text");
+    const progressFill = document.getElementById("progress-fill");
+    const stimulusWord = document.getElementById("stimulus-word");
+    const feedbackBadge = document.getElementById("feedback-badge");
+
+    function generateTrials(count, mode) {
+      const list = [];
+      let prevWordId = null;
+      let prevInkId = null;
+
+      for (let i = 0; i < count; i++) {
+        const wantCongruent = Math.random() < 0.35;
+        let wordObj, inkObj;
+
+        do {
+          wordObj = COLORS[Math.floor(Math.random() * COLORS.length)];
+          if (wantCongruent) {
+            inkObj = wordObj;
+          } else {
+            const others = COLORS.filter(c => c.id !== wordObj.id);
+            inkObj = others[Math.floor(Math.random() * others.length)];
+          }
+        } while (wordObj.id === prevWordId && inkObj.id === prevInkId);
+
+        prevWordId = wordObj.id;
+        prevInkId = inkObj.id;
+
+        let label = wordObj.zh;
+        if (mode === "en") {
+          label = wordObj.en;
+        } else if (mode === "mix") {
+          label = Math.random() < 0.5 ? wordObj.zh : wordObj.en;
+        }
+
+        list.push({
+          label,
+          wordId: wordObj.id,
+          inkId: inkObj.id,
+          inkHex: inkObj.hex,
+          congruent: wordObj.id === inkObj.id
+        });
+      }
+      return list;
+    }
+
+    function startTest() {
+      totalTrials = parseInt(document.getElementById("trial-count").value, 10);
+      langMode = document.getElementById("lang-mode").value;
+      trials = generateTrials(totalTrials, langMode);
+      currentIndex = 0;
+      results = [];
+
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      testScreen.classList.remove("hidden");
+
+      showTrial();
+    }
+
+    function showTrial() {
+      const trial = trials[currentIndex];
+      progressText.textContent = `第 ${currentIndex + 1} / ${totalTrials} 題`;
+      progressFill.style.width = `${(currentIndex / totalTrials) * 100}%`;
+
+      if (results.length > 0) {
+        const correctCount = results.filter(r => r.correct).length;
+        const acc = Math.round((correctCount / results.length) * 100);
+        accuracyText.textContent = `正確率：${acc}%`;
+      } else {
+        accuracyText.textContent = `正確率：100%`;
+      }
+
+      stimulusWord.textContent = trial.label;
+      stimulusWord.style.color = trial.inkHex;
+      feedbackBadge.className = "feedback-badge";
+      feedbackBadge.textContent = "";
+
+      startTime = performance.now();
+      isAcceptingInput = true;
+    }
+
+    function handleAnswer(selectedColorId) {
+      if (!isAcceptingInput) return;
+      isAcceptingInput = false;
+
+      const rt = Math.round(performance.now() - startTime);
+      const trial = trials[currentIndex];
+      const correct = selectedColorId === trial.inkId;
+
+      results.push({
+        congruent: trial.congruent,
+        correct,
+        rt
+      });
+
+      feedbackBadge.textContent = correct ? `正確 (${rt} ms)` : "錯誤";
+      feedbackBadge.className = `feedback-badge ${correct ? "feedback-correct" : "feedback-wrong"}`;
+
+      setTimeout(() => {
+        currentIndex++;
+        if (currentIndex < totalTrials) {
+          showTrial();
+        } else {
+          showResults();
+        }
+      }, 280);
+    }
+
+    function showResults() {
+      testScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const correctResults = results.filter(r => r.correct);
+      const accuracy = Math.round((correctResults.length / totalTrials) * 100);
+
+      const avgRt = correctResults.length
+        ? Math.round(correctResults.reduce((sum, r) => sum + r.rt, 0) / correctResults.length)
+        : 0;
+
+      const congruentCorrect = correctResults.filter(r => r.congruent);
+      const incongruentCorrect = correctResults.filter(r => !r.congruent);
+
+      const congRt = congruentCorrect.length
+        ? Math.round(congruentCorrect.reduce((sum, r) => sum + r.rt, 0) / congruentCorrect.length)
+        : null;
+
+      const incongRt = incongruentCorrect.length
+        ? Math.round(incongruentCorrect.reduce((sum, r) => sum + r.rt, 0) / incongruentCorrect.length)
+        : null;
+
+      document.getElementById("res-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("res-avg-rt").textContent = avgRt ? `${avgRt} ms` : "-";
+      document.getElementById("res-congruent-rt").textContent = congRt ? `${congRt} ms` : "-";
+      document.getElementById("res-incongruent-rt").textContent = incongRt ? `${incongRt} ms` : "-";
+
+      const noteEl = document.getElementById("effect-note");
+      if (congRt !== null && incongRt !== null) {
+        const diff = incongRt - congRt;
+        if (diff > 0) {
+          noteEl.innerHTML = `<strong>斯特魯普干擾效應：+${diff} ms</strong><br>當文字意義與顏色衝突時，你的大腦平均多花了 <strong>${diff} 毫秒</strong> 來抑制自動化閱讀反應。`;
+        } else {
+          noteEl.innerHTML = `<strong>斯特魯普干擾效應：${diff} ms</strong><br>你在顏色衝突題上的表現非常穩定，幾乎不受文字語意干擾！`;
+        }
+      } else {
+        noteEl.textContent = "測驗已完成！你可以調整題數或切換語言模式再次挑戰。";
+      }
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startTest);
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      resultScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    });
+
+    document.querySelectorAll(".color-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        handleAnswer(btn.getAttribute("data-color"));
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (testScreen.classList.contains("hidden") || !isAcceptingInput) return;
+      const keyMap = { "1": "red", "2": "blue", "3": "green", "4": "yellow" };
+      if (keyMap[e.key]) {
+        handleAnswer(keyMap[e.key]);
+      }
+    });
+  </script>
+</body>
+</html>
