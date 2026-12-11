@@ -1,1 +1,438 @@
-^_^
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>月經週期與生理階段追蹤</title>
+  <style>
+    :root {
+      --bg: #fdf8f8;
+      --card: #ffffff;
+      --text: #2d2426;
+      --muted: #7a6b6e;
+      --primary: #e05a74;
+      --primary-light: #fdebed;
+      --follicular: #4a90e2;
+      --follicular-light: #ebf3fc;
+      --ovulation: #f59e0b;
+      --ovulation-light: #fef5e7;
+      --luteal: #8b5cf6;
+      --luteal-light: #f3eefe;
+      --border: #f0e4e6;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(224, 90, 116, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="date"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fffafa;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      margin-top: 6px;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    /* 狀態顯示卡片 */
+    .status-banner {
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 18px;
+      transition: all 0.3s ease;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .status-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .status-sub {
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .metric-box {
+      background: #fffafa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .metric-box .num {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .metric-box .desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* 建議區塊 */
+    .advice-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .advice-box h3 {
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .advice-list {
+      list-style: none;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .advice-list li {
+      margin-bottom: 6px;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .advice-list li::before {
+      content: "•";
+      color: var(--primary);
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+    }
+
+    /* 日曆樣式 */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .cal-nav {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-bottom: 6px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      position: relative;
+      background: #fafafa;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+    }
+
+    .cal-day.today {
+      outline: 2px solid var(--text);
+      font-weight: 700;
+    }
+
+    .cal-day.period {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .cal-day.follicular {
+      background: var(--follicular-light);
+      color: var(--follicular);
+    }
+
+    .cal-day.ovulation {
+      background: var(--ovulation-light);
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    .cal-day.luteal {
+      background: var(--luteal-light);
+      color: var(--luteal);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 28px;
+      padding: 0 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🌸 生理週期與階段小幫手</h1>
+    <span style="font-size: 0.82rem; color: var(--muted);" id="todayText"></span>
+  </header>
+
+  <main class="container">
+    <!-- 左側：設定與目前狀態 -->
+    <section class="card">
+      <h2>📅 輸入週期資訊</h2>
+      <div class="form-group">
+        <label for="lastPeriod">上次月經開始的第一天</label>
+        <input type="date" id="lastPeriod" />
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label for="cycleLength">平均週期（天）</label>
+          <input type="number" id="cycleLength" value="28" min="20" max="45" />
+        </div>
+        <div class="form-group">
+          <label for="periodLength">經期持續（天）</label>
+          <input type="number" id="periodLength" value="5" min="2" max="10" />
+        </div>
+      </div>
+      <button class="btn" onclick="calculateCycle()">更新週期分析</button>
+
+      <!-- 動態階段卡片 -->
+      <div class="status-banner" id="statusBanner">
+        <span class="status-badge" id="phaseBadge">計算中</span>
+        <div class="status-title" id="phaseTitle">--</div>
+        <div class="status-sub" id="phaseSub">請選擇上次月經日期</div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-box">
+          <div class="num" id="nextPeriodDate">--</div>
+          <div class="desc">預計下次經期</div>
+        </div>
+        <div class="metric-box">
+          <div class="num" id="ovulationDate">--</div>
+          <div class="desc">預計排卵日</div>
+        </div>
+      </div>
+
+      <div class="advice-box">
+        <h3 id="adviceTitle">💡 本階段身心與保養建議</h3>
+        <ul class="advice-list" id="adviceList"></ul>
+      </div>
+    </section>
+
+    <!-- 右側：互動月曆 -->
+    <section class="card">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+        <h2 style="margin: 0;" id="calMonthTitle">2026年 12月</h2>
+        <button class="cal-nav" onclick="changeMonth(1)">›</button>
+      </div>
+
+      <div class="cal-grid">
+        <div class="cal-weekday">日</div>
+        <div class="cal-weekday">一</div>
+        <div class="cal-weekday">二</div>
+        <div class="cal-weekday">三</div>
+        <div class="cal-weekday">四</div>
+        <div class="cal-weekday">五</div>
+        <div class="cal-weekday">六</div>
+      </div>
+      <div class="cal-grid" id="calendarDays"></div>
+
+      <div class="legend">
+        <span><i class="dot" style="background: var(--primary);"></i>月經期</span>
+        <span><i class="dot" style="background: var(--follicular);"></i>濾泡期</span>
+        <span><i class="dot" style="background: var(--ovulation);"></i>排卵期（易孕期）</span>
+        <span><i class="dot" style="background: var(--luteal);"></i>黃體期</span>
+        <span><i class="dot" style="border: 2px solid var(--text);"></i>今天</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    本工具僅供一般生理週期紀錄與估算參考，無法作為醫療診斷或絕對避孕依據。若有經期異常請諮詢婦產科醫師。
+  </footer>
+
+  <script>
+    let currentViewDate = new Date();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    document.getElementById("todayText").textContent =
+      `今天：${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}`;
+
+    const phaseDetails = {
+      period: {
+        name: "月經期",
+        bg: "var(--primary-light)",
+        color: "var(--primary)",
+        tips: [
+          "子宮內膜剝落期間，容易感到疲倦或下腹悶脹，建議多休息、避免熬夜。",
+          "飲食可多補充含鐵食物（如紅肉、深綠色蔬菜）與溫熱飲品，減少冰冷與刺激性食物。",
+          "適合進行溫和伸展或散步，避免過度劇烈的重訓。"
+        ]
+      },
+      follicular: {
+        name: "濾泡期",
+        bg: "var(--follicular-light)",
+        color: "var(--follicular)",
+        tips: [
+          "雌激素逐步上升，精神、膚況與專注力通常處於最佳狀態。",
+          "新陳代謝較好，非常適合安排有氧運動、肌力訓練或挑戰高難度工作。",
+          "保持均衡蛋白質與蔬果攝取，維持良好身體能量。"
+        ]
+      },
+
