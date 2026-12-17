@@ -1,3 +1,46 @@
+<section id="student-gate" class="student-gate" aria-label="輸入班級與座號">
+  <h2>填寫基本資料</h2>
+  <p>請先輸入班級與座號，再開始使用 Cycle Diary — 生理週期手帳。</p>
+
+  <form id="student-form">
+    <div class="field">
+      <label for="class-input">班級</label>
+      <input
+        id="class-input"
+        name="className"
+        type="text"
+        placeholder="例如：801 或 二年一班"
+        required
+      />
+    </div>
+
+    <div class="field">
+      <label for="seat-input">座號</label>
+      <input
+        id="seat-input"
+        name="seatNumber"
+        type="number"
+        min="1"
+        max="60"
+        placeholder="例如：12"
+        required
+      />
+    </div>
+
+    <p id="student-error" class="error-text" hidden></p>
+    <button type="submit">進入生理週期手帳</button>
+  </form>
+</section>
+
+<div id="student-badge" class="student-badge" hidden>
+  <span id="student-info"></span>
+  <button id="edit-student-btn" type="button">修改</button>
+</div>
+
+<main id="diary-app" hidden>
+  <!-- 把原本 Cycle Diary 的經期輸入欄位與月曆放在這裡 -->
+</main>
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
