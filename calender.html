@@ -128,75 +128,23 @@
       );
     }
 
-    .gate-title {
+    .step-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .step-title {
       margin: 0 0 6px;
       font-size: 18px;
       font-weight: 800;
     }
 
-    .gate-sub {
+    .step-sub {
       margin: 0 0 14px;
       font-size: 13px;
       color: #5a524d;
       line-height: 1.45;
-    }
-
-    .gate-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .primary-btn {
-      grid-column: 1 / -1;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 800;
-      color: #fff;
-      background: var(--accent);
-      cursor: pointer;
-    }
-
-    .error-text {
-      grid-column: 1 / -1;
-      margin: 0;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #b42318;
-    }
-
-    .student-badge {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1.5px solid var(--grid-line);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .ghost-btn {
-      border: 1.5px solid var(--grid-line);
-      background: #fff;
-      color: var(--ink);
-      border-radius: 8px;
-      padding: 4px 10px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .diary-sections {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
     }
 
     .controls {
@@ -225,6 +173,58 @@
       border-radius: 8px;
       background: #fff;
       color: var(--ink);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .primary-btn {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    .ghost-btn {
+      border: 1.5px solid var(--grid-line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .error-text {
+      grid-column: 1 / -1;
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #b42318;
+    }
+
+    .student-badge {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid var(--grid-line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
     }
 
     .stage-banner {
@@ -452,61 +452,58 @@
       </div>
     </header>
 
-    <section id="student-gate" class="scrap-card" aria-label="輸入班級與座號">
+    <!-- 步驟 1：經期設定 -->
+    <section id="step-cycle" class="scrap-card">
       <span class="star-deco" style="top:10px; right:14px; color:var(--star-1);">★</span>
-      <h2 class="gate-title">填寫基本資料</h2>
-      <p class="gate-sub">請先輸入班級與座號，再開始使用 Cycle Diary — 生理週期手帳。</p>
-      <form id="student-form" class="gate-form" novalidate>
-        <label class="field">
-          班級
-          <input
-            id="class-input"
-            name="className"
-            type="text"
-            placeholder="例如：801"
-            required
-          />
+      <div class="controls">
+        <label class="field full">
+          最近一次經期開始日（Day 1）
+          <input type="date" id="lastPeriod" />
         </label>
         <label class="field">
-          座號
-          <input
-            id="seat-input"
-            name="seatNumber"
-            type="number"
-            min="1"
-            max="60"
-            placeholder="例如：12"
-            required
-          />
+          平均週期天數
+          <input type="number" id="cycleLength" min="21" max="45" value="28" />
         </label>
+        <label class="field">
+          平均經期天數
+          <input type="number" id="periodLength" min="2" max="10" value="5" />
+        </label>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="to-student-btn" class="primary-btn">下一步：輸入班級座號</button>
+      </div>
+    </section>
+
+    <!-- 步驟 2：進入月曆前輸入班級座號 -->
+    <section id="step-student" class="scrap-card" hidden aria-label="輸入班級與座號">
+      <span class="star-deco" style="top:10px; right:14px; color:var(--star-1);">★</span>
+      <h2 class="step-title">輸入班級與座號</h2>
+      <p class="step-sub">填寫完成後即可查看你的週期月曆。</p>
+      <form id="student-form" novalidate>
+        <div class="controls">
+          <label class="field">
+            班級
+            <input id="class-input" type="text" placeholder="例如：801" required />
+          </label>
+          <label class="field">
+            座號
+            <input id="seat-input" type="number" min="1" max="60" placeholder="例如：12" required />
+          </label>
+        </div>
         <p id="student-error" class="error-text" hidden></p>
-        <button type="submit" class="primary-btn">進入生理週期手帳</button>
+        <div class="btn-row">
+          <button type="button" id="back-to-cycle-btn" class="ghost-btn">上一步</button>
+          <button type="submit" class="primary-btn">進入月曆</button>
+        </div>
       </form>
     </section>
 
-    <div id="student-badge" class="student-badge" hidden>
-      <span id="student-info"></span>
-      <button id="edit-student-btn" type="button" class="ghost-btn">切換／修改</button>
-    </div>
-
-    <div id="diary-app" class="diary-sections" hidden>
-      <section class="scrap-card">
-        <span class="star-deco" style="top:10px; right:14px; color:var(--star-1);">★</span>
-        <div class="controls">
-          <label class="field full">
-            最近一次經期開始日（Day 1）
-            <input type="date" id="lastPeriod" />
-          </label>
-          <label class="field">
-            平均週期天數
-            <input type="number" id="cycleLength" min="21" max="45" value="28" />
-          </label>
-          <label class="field">
-            平均經期天數
-            <input type="number" id="periodLength" min="2" max="10" value="5" />
-          </label>
-        </div>
-      </section>
+    <!-- 步驟 3：月曆畫面 -->
+    <div id="step-calendar" class="step-stack" hidden>
+      <div class="student-badge">
+        <span id="student-info"></span>
+        <button type="button" id="edit-btn" class="ghost-btn">修改資料</button>
+      </div>
 
       <section class="scrap-card">
         <div class="stage-banner">
@@ -555,8 +552,6 @@
   </main>
 
   <script>
-    const STUDENT_KEY = "cycle-diary-student-v1";
-    const SETTINGS_PREFIX = "cycle-diary-settings-v1:";
     const MONTHS = [
       "January", "February", "March", "April", "May", "June",
       "July", "August", "September", "October", "November", "December"
@@ -589,19 +584,20 @@
       }
     };
 
-    const gateEl = document.getElementById("student-gate");
-    const studentFormEl = document.getElementById("student-form");
-    const classInputEl = document.getElementById("class-input");
-    const seatInputEl = document.getElementById("seat-input");
-    const studentErrorEl = document.getElementById("student-error");
-    const studentBadgeEl = document.getElementById("student-badge");
-    const studentInfoEl = document.getElementById("student-info");
-    const editStudentBtn = document.getElementById("edit-student-btn");
-    const diaryAppEl = document.getElementById("diary-app");
+    const stepCycleEl = document.getElementById("step-cycle");
+    const stepStudentEl = document.getElementById("step-student");
+    const stepCalendarEl = document.getElementById("step-calendar");
 
     const lastPeriodEl = document.getElementById("lastPeriod");
     const cycleLengthEl = document.getElementById("cycleLength");
     const periodLengthEl = document.getElementById("periodLength");
+
+    const studentFormEl = document.getElementById("student-form");
+    const classInputEl = document.getElementById("class-input");
+    const seatInputEl = document.getElementById("seat-input");
+    const studentErrorEl = document.getElementById("student-error");
+    const studentInfoEl = document.getElementById("student-info");
+
     const daysGridEl = document.getElementById("daysGrid");
     const monthLabelEl = document.getElementById("monthLabel");
     const themeBtns = document.querySelectorAll(".theme-dot");
@@ -611,13 +607,6 @@
 
     const defaultStart = new Date(today);
     defaultStart.setDate(today.getDate() - 8);
-
-    let currentStudent = null;
-
-    function getSettingsKey() {
-      if (!currentStudent) return "cycle-diary-settings-v1";
-      return `${SETTINGS_PREFIX}${currentStudent.className}_${currentStudent.seatNumber}`;
-    }
 
     function toDateInput(d) {
       const y = d.getFullYear();
@@ -641,43 +630,18 @@
       return Math.min(max, Math.max(min, Math.round(num)));
     }
 
+    function showStep(step) {
+      stepCycleEl.hidden = step !== "cycle";
+      stepStudentEl.hidden = step !== "student";
+      stepCalendarEl.hidden = step !== "calendar";
+    }
+
     function applyTheme(theme) {
       const valid = ["mint", "yellow", "pink"].includes(theme) ? theme : "mint";
       document.body.dataset.theme = valid;
       themeBtns.forEach((btn) => {
         btn.setAttribute("aria-pressed", String(btn.dataset.set === valid));
       });
-    }
-
-    function loadSettings() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(getSettingsKey()) || "{}");
-        lastPeriodEl.value = saved.lastPeriod || toDateInput(defaultStart);
-        cycleLengthEl.value = clamp(saved.cycleLength, 21, 45, 28);
-        periodLengthEl.value = clamp(saved.periodLength, 2, 10, 5);
-        applyTheme(saved.theme || "mint");
-      } catch {
-        lastPeriodEl.value = toDateInput(defaultStart);
-        cycleLengthEl.value = 28;
-        periodLengthEl.value = 5;
-        applyTheme("mint");
-      }
-    }
-
-    function saveSettings() {
-      try {
-        localStorage.setItem(
-          getSettingsKey(),
-          JSON.stringify({
-            lastPeriod: lastPeriodEl.value,
-            cycleLength: clamp(cycleLengthEl.value, 21, 45, 28),
-            periodLength: clamp(periodLengthEl.value, 2, 10, 5),
-            theme: document.body.dataset.theme
-          })
-        );
-      } catch {
-        // 忽略無痕模式或停用儲存空間的例外
-      }
     }
 
     function getStageForDate(date, start, cycleLen, periodLen) {
@@ -745,25 +709,18 @@
       }
     }
 
-    function openDiary(student) {
-      currentStudent = student;
-      studentInfoEl.textContent = `班級：${student.className}｜座號：${student.seatNumber}`;
-      gateEl.hidden = true;
-      studentBadgeEl.hidden = false;
-      diaryAppEl.hidden = false;
-      loadSettings();
-      render();
-    }
+    lastPeriodEl.value = toDateInput(defaultStart);
 
-    function openGate() {
-      if (currentStudent) {
-        classInputEl.value = currentStudent.className;
-        seatInputEl.value = currentStudent.seatNumber;
-      }
-      gateEl.hidden = false;
-      studentBadgeEl.hidden = true;
-      diaryAppEl.hidden = true;
-    }
+    document.getElementById("to-student-btn").addEventListener("click", () => {
+      cycleLengthEl.value = clamp(cycleLengthEl.value, 21, 45, 28);
+      periodLengthEl.value = clamp(periodLengthEl.value, 2, 10, 5);
+      showStep("student");
+      classInputEl.focus();
+    });
+
+    document.getElementById("back-to-cycle-btn").addEventListener("click", () => {
+      showStep("cycle");
+    });
 
     studentFormEl.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -777,21 +734,18 @@
       }
 
       studentErrorEl.hidden = true;
-      const student = { className, seatNumber };
-      try {
-        localStorage.setItem(STUDENT_KEY, JSON.stringify(student));
-      } catch {
-        // 忽略無痕模式或停用儲存空間的例外
-      }
-      openDiary(student);
+      studentInfoEl.textContent = `班級：${className}｜座號：${seatNumber}`;
+      render();
+      showStep("calendar");
     });
 
-    editStudentBtn.addEventListener("click", openGate);
+    document.getElementById("edit-btn").addEventListener("click", () => {
+      showStep("student");
+    });
 
     themeBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         applyTheme(btn.dataset.set);
-        saveSettings();
       });
     });
 
@@ -813,27 +767,7 @@
       render();
     });
 
-    [lastPeriodEl, cycleLengthEl, periodLengthEl].forEach((el) => {
-      el.addEventListener("input", () => {
-        saveSettings();
-        render();
-      });
-      el.addEventListener("change", () => {
-        cycleLengthEl.value = clamp(cycleLengthEl.value, 21, 45, 28);
-        periodLengthEl.value = clamp(periodLengthEl.value, 2, 10, 5);
-        saveSettings();
-        render();
-      });
-    });
-
-    try {
-      const savedStudent = JSON.parse(localStorage.getItem(STUDENT_KEY) || "null");
-      if (savedStudent && savedStudent.className && savedStudent.seatNumber) {
-        openDiary(savedStudent);
-      }
-    } catch {
-      openGate();
-    }
+    showStep("cycle");
   </script>
 </body>
 </html>
