@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cycle Diary — 生理週期手帳</title>
+  <link rel="preconnect" href="https://googleapis.com/" />
+  <link rel="preconnect" href="https://gstatic.com/" crossorigin />
+  <link
+    href="https://googleapis.com/"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-top: #e8f8e6;
+      --bg-bottom: #d9f2d8;
+      --accent: #7a9c6e;
+      --ink: #3c3633;
+      --paper: #fdfcf9;
+      --grid-line: #d8d3cc;
+      --star-1: #5a4b41;
+      --star-2: #8a9eb5;
+      --menstrual: #f8c6cf;
+      --follicular: #d6f0d2;
+      --ovulation: #fff0b3;
+      --luteal: #e2d9f3;
+    }
+
+    body[data-theme="yellow"] {
+      --bg-top: #fcf9dc;
+      --bg-bottom: #f5eea8;
+      --accent: #b29d47;
+    }
+
+    body[data-theme="pink"] {
+      --bg-top: #fce7f0;
+      --bg-bottom: #f7d2e2;
+      --accent: #b86f8c;
+    }
+
+    \* {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Nunito", "Noto Sans TC", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      padding: 24px 16px 48px;
+      display: flex;
+      justify-content: center;
+      transition: background 0.3s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      font-family: "Great Vibes", cursive;
+      font-size: 36px;
+      line-height: 1;
+      margin: 0;
+      color: var(--ink);
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .theme-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .theme-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+    }
+
+    .theme-dot[aria-pressed="true"] {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .theme-dot[data-set="mint"] {
+      background: #cfeecb;
+    }
+
+    .theme-dot[data-set="yellow"] {
+      background: #f6eea1;
+    }
+
+    .theme-dot[data-set="pink"] {
+      background: #f6cde0;
+    }
+
+    .scrap-card {
+      position: relative;
+      background: var(--paper);
+      padding: 20px 18px;
+      border-radius: 6px;
+      box-shadow: 0 10px 24px rgba(60, 54, 51, 0.1);
+      clip-path: polygon(
+        0% 1.5%, 4% 0%, 10% 1.2%, 17% 0.2%, 25% 1.4%, 34% 0%, 44% 1.1%, 54% 0.1%,
+        63% 1.3%, 72% 0%, 82% 1.2%, 91% 0.2%, 100% 1.4%, 99.2% 18%, 100% 37%,
+        99.2% 56%, 100% 76%, 99.1% 98.5%, 92% 100%, 83% 98.8%, 73% 100%, 62% 98.7%,
+        51% 100%, 40% 98.9%, 29% 100%, 18% 98.8%, 8% 100%, 0% 98.6%, 0.9% 79%,
+        0% 59%, 0.8% 38%, 0% 19%
+      );
+    }
+
+    .step-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .step-title {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .step-sub {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: #5a524d;
+      line-height: 1.45;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field input {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 10px;
+      border: 1.5px solid var(--grid-line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .primary-btn {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+    }
+
+    .calendar-next-btn {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+      text-decoration: none;
+      margin-top: 2px;
+    }
+
+    .ghost-btn {
+      border: 1.5px solid var(--grid-line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .error-text {
+      grid-column: 1 / -1;
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #b42318;
+    }
+
+    .student-badge {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid var(--grid-line);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .stage-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f3f7ec;
+      border: 2px dashed var(--accent);
+      border-radius: 14px;
+      padding: 14px 16px;
+      position: relative;
+    }
+
+    .stage-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .stage-name {
+      font-family: "Great Vibes", cursive;
+      font-size: 32px;
+      line-height: 1.05;
+      margin: 2px 0;
+    }
+
+    .stage-zh {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .stage-desc {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #5a524d;
+    }
+
+    .dday-sticker {
+      flex-shrink: 0;
+      text-align: center;
+      padding: 8px 10px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      transform: rotate(4deg);
+    }
+
+    .dday-word {
+      font-weight: 800;
+      font-size: 16px;
+      color: #d94c7a;
+      letter-spacing: 0.03em;
+    }
+
+    .dday-num {
+      font-size: 28px;
+      font-weight: 800;
+      color: #6b7d93;
+      line-height: 1;
+    }
+
+    .notebook {
+      position: relative;
+      padding-top: 28px;
+    }
+
+    .spiral-bar {
+      position: relative;
+      height: 28px;
+      margin: -28px -18px 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0 12px,
+        #2b2625 12px 17px,
+        transparent 17px 21px,
+        #2b2625 21px 26px,
+        transparent 26px 38px
+      );
+      border-bottom: 4px dotted rgba(255, 255, 255, 0.92);
+      background-color: rgba(242, 236, 226, 0.85);
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .month-tape {
+      font-family: "Great Vibes", cursive;
+      font-size: 32px;
+      padding: 2px 14px;
+      background: linear-gradient(90deg, #efeae1, #f7f3ec);
+      transform: rotate(-3deg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      display: inline-block;
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border: 1.5px solid var(--grid-line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .weekdays,
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+
+    .weekdays div {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #7d746d;
+      padding-bottom: 6px;
+    }
+
+    .day-cell {
+      position: relative;
+      min-height: 54px;
+      border: 1px solid var(--grid-line);
+      padding: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .day-cell.empty {
+      background: #faf8f4;
+    }
+
+    .day-cell.stage-menstrual {
+      background: var(--menstrual);
+    }
+
+    .day-cell.stage-follicular {
+      background: var(--follicular);
+    }
+
+    .day-cell.stage-ovulation {
+      background: var(--ovulation);
+    }
+
+    .day-cell.stage-luteal {
+      background: var(--luteal);
+    }
+
+    .day-cell.today {
+      outline: 2.5px solid var(--star-1);
+      outline-offset: -2px;
+      z-index: 1;
+    }
+
+    .day-badge {
+      font-size: 10px;
+      align-self: flex-end;
+      line-height: 1;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .star-deco {
+      position: absolute;
+      font-size: 18px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .note {
+      margin: 0;
+      font-size: 11.5px;
+      color: #6c645e;
+      text-align: center;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body data-theme="mint">
+  <main class="app">
+    <header class="topbar">
+      <h1 class="brand">Cycle Diary</h1>
+      <div class="theme-dots" aria-label="切換粉彩主題">
+        <button type="button" class="theme-dot" data-set="mint" title="薄荷綠" aria-pressed="true"></button>
+        <button type="button" class="theme-dot" data-set="yellow" title="奶油黃" aria-pressed="false"></button>
+        <button type="button" class="theme-dot" data-set="pink" title="櫻花粉" aria-pressed="false"></button>
+      </div>
+    </header>
+
+    <!-- 步驟 1：輸入班級與座號 -->
+    <section id="step-student" class="scrap-card" aria-label="輸入班級與座號">
+      <span class="star-deco" style="top:10px; right:14px; color:var(--star-1);">★</span>
+      <h2 class="step-title">輸入班級與座號</h2>
+      <p class="step-sub">先輸入班級與座號，再設定經期資料即可查看週期月曆。</p>
+      <form id="student-form" novalidate>
+        <div class="controls">
+          <label class="field">
+            班級
+            <input id="class-input" type="text" placeholder="例如：801" required />
+          </label>
+          <label class="field">
+            座號
+            <input id="seat-input" type="number" min="1" max="60" placeholder="例如：12" required />
+          </label>
+        </div>
+        <p id="student-error" class="error-text" hidden></p>
+        <div class="btn-row">
+          <button type="submit" class="primary-btn">下一步：設定經期</button>
+        </div>
+      </form>
+    </section>
+
+<!-- 步驟 2：經期設定 -->
+    <section id="step-cycle" class="scrap-card" hidden>
+      <span class="star-deco" style="top:10px; right:14px; color:var(--star-1);">★</span>
+      <div class="controls">
+        <label class="field full">
+          最近一次經期開始日（Day 1）
+          <input type="date" id="lastPeriod" />
+        </label>
+        <label class="field">
+          平均週期天數
+          <input type="number" id="cycleLength" min="21" max="45" value="28" />
+        </label>
+        <label class="field">
+          平均經期天數
+          <input type="number" id="periodLength" min="2" max="10" value="5" />
+        </label>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="back-to-student-btn" class="ghost-btn">上一步</button>
+        <button type="button" id="to-calendar-btn" class="primary-btn">進入月曆</button>
+      </div>
+    </section>
+
+    <!-- 步驟 3：月曆畫面 -->
+    <div id="step-calendar" class="step-stack" hidden>
+      <div class="student-badge">
+        <span id="student-info"></span>
+        <button type="button" id="edit-btn" class="ghost-btn">修改資料</button>
+      </div>
+
+      <section class="scrap-card">
+        <div class="stage-banner">
+          <div>
+            <div class="stage-label" id="cycleDayText">Cycle Day —</div>
+            <div class="stage-name" id="stageEn">Follicular</div>
+            <div class="stage-zh" id="stageZh">濾泡期</div>
+            <p class="stage-desc" id="stageDesc"></p>
+          </div>
+          <div class="dday-sticker">
+            <div class="dday-word">D-Day</div>
+            <div class="dday-num" id="ddayNum">—</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="scrap-card notebook">
+        <div class="spiral-bar"></div>
+        <div class="cal-header">
+          <div class="month-tape" id="monthLabel">December</div>
+          <div class="nav-btns">
+            <button type="button" class="nav-btn" id="prevMonth" aria-label="上個月">‹</button>
+            <button type="button" class="nav-btn" id="nextMonth" aria-label="下個月">›</button>
+          </div>
+        </div>
+        <div class="weekdays">
+          <div>SUN</div>
+          <div>MON</div>
+          <div>TUE</div>
+          <div>WED</div>
+          <div>THU</div>
+          <div>FRI</div>
+          <div>SAT</div>
+        </div>
+        <div class="days-grid" id="daysGrid"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:var(--menstrual);"></span>經期</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--follicular);"></span>濾泡期</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--ovulation);"></span>排卵期</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--luteal);"></span>黃體期</span>
+        </div>
+      </section>
+
+      <p class="note">此工具僅依平均天數推算週期階段，供日常紀錄參考，不可替代醫療診斷或避孕依據。</p>
+      <a
+        class="primary-btn calendar-next-btn"
+        href="https://9nlu.github.io/stroop-test-v3.html"
+        target="_blank"
+        rel="noopener noreferrer"
+      >完成查看，前往專注力測驗</a>
+    </div>
+  </main>
+
+  <script>
+    const MONTHS = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    const STAGES = {
+      menstrual: {
+        en: "Menstrual",
+        zh: "經期（月經期）",
+        desc: "子宮內膜剝落期，適合放慢步調、多補充水分與鐵質，並留意腹部保暖。",
+        icon: "★"
+      },
+      follicular: {
+        en: "Follicular",
+        zh: "濾泡期",
+        desc: "雌激素逐步上升，精神與專注力通常較穩定，適合安排運動或學習計畫。",
+        icon: "✦"
+      },
+      ovulation: {
+        en: "Ovulation",
+        zh: "排卵期",
+        desc: "通常落在下次月經前約 14 天前後，部分人會有輕微下腹悶感或分泌物變化。",
+        icon: "✿"
+      },
+      luteal: {
+        en: "Luteal",
+        zh: "黃體期",
+        desc: "黃體素升高，後期可能出現水腫、疲倦或情緒波動，建議減少咖啡因與熬夜。",
+        icon: "·"
+      }
+    };
+
+    const stepCycleEl = document.getElementById("step-cycle");
+    const stepStudentEl = document.getElementById("step-student");
+    const stepCalendarEl = document.getElementById("step-calendar");
+
+    const lastPeriodEl = document.getElementById("lastPeriod");
+    const cycleLengthEl = document.getElementById("cycleLength");
+    const periodLengthEl = document.getElementById("periodLength");
+
+    const studentFormEl = document.getElementById("student-form");
+    const classInputEl = document.getElementById("class-input");
+    const seatInputEl = document.getElementById("seat-input");
+    const studentErrorEl = document.getElementById("student-error");
+    const studentInfoEl = document.getElementById("student-info");
+
+    const daysGridEl = document.getElementById("daysGrid");
+    const monthLabelEl = document.getElementById("monthLabel");
+    const themeBtns = document.querySelectorAll(".theme-dot");
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const defaultStart = new Date(today);
+    defaultStart.setDate(today.getDate() - 8);
+
+    function toDateInput(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseLocalDate(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function diffDays(a, b) {
+      return Math.round((a.getTime() - b.getTime()) / 86400000);
+    }
+
+    function clamp(val, min, max, fallback) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.min(max, Math.max(min, Math.round(num)));
+    }
+
+    function showStep(step) {
+      stepCycleEl.hidden = step !== "cycle";
+      stepStudentEl.hidden = step !== "student";
+      stepCalendarEl.hidden = step !== "calendar";
+    }
+
+    function applyTheme(theme) {
+      const valid = ["mint", "yellow", "pink"].includes(theme) ? theme : "mint";
+      document.body.dataset.theme = valid;
+      themeBtns.forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.set === valid));
+      });
+    }
+
+    function getStageForDate(date, start, cycleLen, periodLen) {
+      const raw = diffDays(date, start);
+      const dayInCycle = ((raw % cycleLen) + cycleLen) % cycleLen + 1;
+      const ovulationCenter = Math.max(periodLen + 2, cycleLen - 14);
+      const ovStart = Math.max(periodLen + 1, ovulationCenter - 2);
+      const ovEnd = Math.min(cycleLen - 1, ovulationCenter + 1);
+
+      let key = "luteal";
+      if (dayInCycle <= periodLen) {
+        key = "menstrual";
+      } else if (dayInCycle < ovStart) {
+        key = "follicular";
+      } else if (dayInCycle <= ovEnd) {
+        key = "ovulation";
+      }
+      return { key, dayInCycle, isBeforeStart: raw < 0 };
+    }
+
+    let viewYear = today.getFullYear();
+    let viewMonth = today.getMonth();
+
+    function render() {
+      const start = lastPeriodEl.value ? parseLocalDate(lastPeriodEl.value) : today;
+      const cycleLen = clamp(cycleLengthEl.value, 21, 45, 28);
+      const periodLen = clamp(periodLengthEl.value, 2, 10, 5);
+
+      const current = getStageForDate(today, start, cycleLen, periodLen);
+      const info = STAGES[current.key];
+      const daysUntilNext = current.isBeforeStart
+        ? diffDays(start, today)
+        : cycleLen - current.dayInCycle + 1;
+
+      document.getElementById("cycleDayText").textContent = current.isBeforeStart
+        ? `ESTIMATED · DAY ${current.dayInCycle} / ${cycleLen}`
+        : `CYCLE DAY ${current.dayInCycle} / ${cycleLen}`;
+      document.getElementById("stageEn").textContent = info.en;
+      document.getElementById("stageZh").textContent = info.zh;
+      document.getElementById("stageDesc").textContent = info.desc;
+      document.getElementById("ddayNum").textContent = daysUntilNext;
+
+      monthLabelEl.textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+      daysGridEl.innerHTML = "";
+
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const blank = document.createElement("div");
+        blank.className = "day-cell empty";
+        daysGridEl.appendChild(blank);
+      }
+
+      for (let d = 1; d <= totalDays; d++) {
+        const date = new Date(viewYear, viewMonth, d);
+        const { key } = getStageForDate(date, start, cycleLen, periodLen);
+        const cell = document.createElement("div");
+        cell.className = `day-cell stage-${key}`;
+        if (diffDays(date, today) === 0) {
+          cell.classList.add("today");
+        }
+        cell.innerHTML = `<span>${d}</span><span class="day-badge">${STAGES[key].icon}</span>`;
+        daysGridEl.appendChild(cell);
+      }
+    }
+
+    lastPeriodEl.value = toDateInput(defaultStart);
+
+    let studyContext = null;
+
+    document.getElementById("to-calendar-btn").addEventListener("click", () => {
+      cycleLengthEl.value = clamp(cycleLengthEl.value, 21, 45, 28);
+      periodLengthEl.value = clamp(periodLengthEl.value, 2, 10, 5);
+      render();
+      const start = lastPeriodEl.value ? parseLocalDate(lastPeriodEl.value) : today;
+      const cycleLen = clamp(cycleLengthEl.value, 21, 45, 28);
+      const periodLen = clamp(periodLengthEl.value, 2, 10, 5);
+      const phase = getStageForDate(today, start, cycleLen, periodLen);
+      studyContext = {
+        research_code: (crypto.randomUUID ? crypto.randomUUID() : `R${Date.now()}${Math.random().toString(16).slice(2)}`),
+        cycle_day: phase.dayInCycle,
+        menstrual_phase: phase.key,
+        measured_at: new Date().toISOString()
+      };
+      const target = new URL("https://9nlu.github.io/stroop-test-v3.html");
+      Object.entries(studyContext).forEach(([key, value]) => target.searchParams.set(key, String(value)));
+      document.querySelector(".calendar-next-btn").href = target.toString();
+      render();
+      showStep("calendar");
+    });
+
+    document.getElementById("back-to-student-btn").addEventListener("click", () => {
+      showStep("student");
+    });
+
+    studentFormEl.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const className = classInputEl.value.trim();
+      const seatNumber = Number(seatInputEl.value);
+
+      if (!className || !Number.isInteger(seatNumber) || seatNumber < 1 || seatNumber > 60) {
+        studentErrorEl.textContent = "請輸入班級與 1 到 60 之間的整數座號。";
+        studentErrorEl.hidden = false;
+        return;
+      }
+
+      studentErrorEl.hidden = true;
+      studentInfoEl.textContent = `班級：${className}｜座號：${seatNumber}`;
+      showStep("cycle");
+      lastPeriodEl.focus();
+    });
+
+    document.getElementById("edit-btn").addEventListener("click", () => {
+      showStep("student");
+    });
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyTheme(btn.dataset.set);
+      });
+    });
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      viewMonth -= 1;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      }
+      render();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      viewMonth += 1;
+      if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
+      }
+      render();
+    });
+
+    showStep("student");
+  </script>
+</body>
+</html>
